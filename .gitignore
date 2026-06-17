@@ -20,3 +20,5 @@ keys/
 *.key
 # PlatformIO-generated root project file (regenerated each build)
 /CMakeLists.txt
+# compote component pack output
+**/dist/

@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Host unit tests for the pure logic (PID/DTC decode, ISO-TP, ELM327 parsing).
+  native-test:
+    name: Native unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-native-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-native-
+      - run: pip install --upgrade platformio
+      - run: pio test -e native -v
+
+  # Build every board x link combination under PlatformIO + ESP-IDF.
+  platformio-build:
+    name: Build ${{ matrix.env }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env:
+          - esp32c3_elm_ble_dev
+          - esp32c3_can_dev
+          - esp32_elm_ble_dev
+          - esp32_elm_spp_dev
+          - esp32_can_dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ matrix.env }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            pio-${{ matrix.env }}-
+            pio-
+      - run: pip install --upgrade platformio
+      - run: pio run -e ${{ matrix.env }}
+
+  # Build the component's example as a real ESP-IDF project (idf.py + component
+  # manager resolving the in-repo component via override_path). This is the
+  # registry-style consumption path.
+  idf-example:
+    name: ESP-IDF example (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [esp32, esp32c3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build example with ESP-IDF
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.3
+          target: ${{ matrix.target }}
+          path: components/esp_obd_ii/examples/obd_demo
+
+  # Validate the registry manifest exactly as publishing would (compote pack).
+  component-manifest:
+    name: Validate component manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --upgrade idf-component-manager
+      - name: Pack (validates manifest + examples)
+        working-directory: components/esp_obd_ii
+        run: compote component pack --name esp_obd_ii --version 0.1.0

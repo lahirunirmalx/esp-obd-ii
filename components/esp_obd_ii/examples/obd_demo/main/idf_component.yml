@@ -5,4 +5,4 @@ dependencies:
   # the published esp_obd_ii instead.
   esp_obd_ii:
     version: "*"
-    override_path: "../../"
+    override_path: "../../../"

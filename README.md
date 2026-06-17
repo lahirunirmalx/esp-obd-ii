@@ -1,4 +1,6 @@
-# dev-elm-esp
+# esp-obd-ii
+
+[![CI](https://github.com/lahirunirmalx/esp-obd-ii/actions/workflows/ci.yml/badge.svg)](https://github.com/lahirunirmalx/esp-obd-ii/actions/workflows/ci.yml)
 
 A reusable **ESP-IDF component** for OBD-II vehicle data, plus a build/verify
 harness. Read live PIDs, supported-PID maps, and DTCs from an **ELM327** adapter
