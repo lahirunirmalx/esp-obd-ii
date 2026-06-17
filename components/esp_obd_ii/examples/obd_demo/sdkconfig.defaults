@@ -1,0 +1,12 @@
+# Example defaults: ELM327 over BLE (NimBLE). Change the link/transport in
+# `idf.py menuconfig` -> "ESP OBD-II", and switch the BT host stack to match
+# (NimBLE for BLE, Bluedroid + SPP for Classic), or disable BT for direct CAN.
+CONFIG_OBD_LINK_ELM327=y
+CONFIG_OBD_TPT_BLE=y
+
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=y
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=y
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=n
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=n

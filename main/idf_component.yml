@@ -1,0 +1,4 @@
+# ESP-IDF managed component dependencies. The OBD library uses only built-in
+# IDF components (bt/NimBLE, driver/twai, freertos) - none from the registry yet.
+dependencies:
+  idf: ">=5.1"

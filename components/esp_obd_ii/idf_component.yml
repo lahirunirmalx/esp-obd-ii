@@ -1,0 +1,36 @@
+# ESP Component Registry manifest. Upload with:
+#   compote component upload --name esp_obd_ii --namespace <your-namespace>
+version: "0.1.0"
+description: >
+  OBD-II vehicle data for ESP-IDF: read live PIDs, supported-PID maps, and DTCs
+  from an ELM327 adapter over Bluetooth Classic SPP or BLE, or directly off the
+  CAN bus via the on-chip TWAI controller. Shared decode layer, pluggable links,
+  configurable via menuconfig.
+url: "https://github.com/lahirunirmalx/esp-obd-ii"
+repository: "https://github.com/lahirunirmalx/esp-obd-ii.git"
+documentation: "https://github.com/lahirunirmalx/esp-obd-ii/blob/main/components/esp_obd_ii/README.md"
+issues: "https://github.com/lahirunirmalx/esp-obd-ii/issues"
+license: "MIT"
+tags:
+  - obd
+  - obd-ii
+  - obd2
+  - elm327
+  - can
+  - twai
+  - ble
+  - nimble
+  - automotive
+  - vehicle
+# SPP is available only on chips with a Classic BT radio (esp32). BLE and CAN
+# work on all targets listed. esp32s2 has no BLE (CAN-only) and is omitted.
+targets:
+  - esp32
+  - esp32s3
+  - esp32c3
+  - esp32c6
+  - esp32h2
+dependencies:
+  idf: ">=5.1"
+examples:
+  - path: examples/obd_demo

@@ -1,0 +1,22 @@
+.pio/
+# generated per-env sdkconfigs (keep the *.defaults seeds)
+sdkconfig
+sdkconfig.old
+sdkconfig.esp32*
+!sdkconfig.*.defaults
+*.bin
+*.elf
+*.map
+managed_components/
+**/managed_components/
+dependencies.lock
+**/dependencies.lock
+# example build output
+components/esp_obd_ii/examples/*/build/
+components/esp_obd_ii/examples/*/sdkconfig
+# secrets / signing material must never be committed
+keys/
+*.pem
+*.key
+# PlatformIO-generated root project file (regenerated each build)
+/CMakeLists.txt

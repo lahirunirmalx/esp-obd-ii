@@ -1,0 +1,100 @@
+menu "ESP OBD-II (esp_obd_ii)"
+
+choice OBD_LINK
+    prompt "OBD-II data link"
+    default OBD_LINK_ELM327
+    help
+        How the component reaches the vehicle: an ELM327 Bluetooth adapter,
+        or directly off the CAN bus through the on-chip TWAI controller plus
+        an external transceiver (e.g. SN65HVD230).
+
+    config OBD_LINK_ELM327
+        bool "ELM327 Bluetooth adapter"
+    config OBD_LINK_CAN
+        bool "Direct CAN bus (TWAI + transceiver)"
+endchoice
+
+if OBD_LINK_ELM327
+
+choice OBD_TPT
+    prompt "ELM327 transport"
+    default OBD_TPT_BLE
+    help
+        BLE works on every BLE-capable variant. Classic SPP requires a chip
+        with a Bluetooth Classic (BR/EDR) radio - the original ESP32 only.
+
+    config OBD_TPT_BLE
+        bool "BLE GATT (NimBLE)"
+    config OBD_TPT_SPP
+        bool "Bluetooth Classic SPP (Bluedroid)"
+        depends on SOC_BT_CLASSIC_SUPPORTED
+endchoice
+
+config OBD_ELM_DEVICE_NAME
+    string "ELM327 adapter name filter"
+    default "OBDII"
+    help
+        Substring matched against the adapter's advertised / SPP name.
+
+config OBD_ELM_CONNECT_TIMEOUT_MS
+    int "ELM327 connect timeout (ms)"
+    default 15000
+
+config OBD_ELM_CMD_TIMEOUT_MS
+    int "ELM327 per-command response timeout (ms)"
+    default 2000
+
+endif # OBD_LINK_ELM327
+
+if OBD_TPT_BLE
+
+config OBD_BLE_SERVICE_UUID
+    hex "BLE service UUID (16-bit)"
+    default 0xFFF0
+    help
+        Common adapters use FFF0/FFF1/FFF2. Some use 18F0/2AF0/2AF1 - verify
+        with a BLE scanner (e.g. nRF Connect) and override here.
+
+config OBD_BLE_NOTIFY_UUID
+    hex "BLE notify characteristic UUID (16-bit)"
+    default 0xFFF1
+
+config OBD_BLE_WRITE_UUID
+    hex "BLE write characteristic UUID (16-bit)"
+    default 0xFFF2
+
+config OBD_BLE_WRITE_NO_RSP
+    bool "Use write-without-response for commands"
+    default y
+
+endif # OBD_TPT_BLE
+
+if OBD_LINK_CAN
+
+config OBD_CAN_BITRATE_BPS
+    int "CAN bitrate (bps)"
+    default 500000
+    help
+        ISO 15765-4 high-speed CAN is 500000. Use 250000 for slower buses.
+
+config OBD_CAN_USE_EXTENDED_ID
+    bool "Use 29-bit CAN identifiers"
+    default n
+
+config OBD_CAN_TX_GPIO
+    int "TWAI TX GPIO (to transceiver TXD)"
+    default 4 if IDF_TARGET_ESP32C3
+    default 5
+
+config OBD_CAN_RX_GPIO
+    int "TWAI RX GPIO (from transceiver RXD)"
+    default 5 if IDF_TARGET_ESP32C3
+    default 4
+
+endif # OBD_LINK_CAN
+
+config OBD_POLL_PERIOD_MS
+    int "Demo poll period per PID (ms)"
+    default 250
+
+endmenu
