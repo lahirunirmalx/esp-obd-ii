@@ -17,7 +17,6 @@
 #include "host/util/util.h"
 #include "nimble/nimble_port.h"
 #include "nimble/nimble_port_freertos.h"
-#include "services/gap/ble_svc_gap.h"
 
 #include "hal_obd_transport.h"
 #include "obd_config.h"
@@ -202,8 +201,9 @@ extern "C" hal_result_t hal_obd_transport_open(hal_obd_transport_t *, uint32_t t
 
     if (nimble_port_init() != ESP_OK) return HAL_ERR_HW_FAULT;
     ble_hs_cfg.sync_cb = on_sync;
-    ble_svc_gap_init();
-    ble_svc_gap_device_name_set("esp-obd");
+    // Central-only client: we scan/connect, never advertise, so the GAP GATT
+    // service (ble_svc_gap_*) is intentionally not initialized - it is compiled
+    // out when the peripheral role is disabled.
     nimble_port_freertos_init(host_task);
 
     EventBits_t bits = xEventGroupWaitBits(g.ev, BIT_READY | BIT_FAILED,

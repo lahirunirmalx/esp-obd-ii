@@ -33,3 +33,6 @@ CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
 # Flash size - matches the 4 MB partition table
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
+# Central-only client: no GATT server, so the GAP service is not needed.
+CONFIG_BT_NIMBLE_SVC_GAP=n
+CONFIG_BT_NIMBLE_SVC_GATT=n
