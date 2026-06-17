@@ -1,0 +1,43 @@
+name: Publish component
+
+# Publishes components/esp_obd_ii to the ESP Component Registry
+# (components.espressif.com). The version uploaded is the one in the
+# component's idf_component.yml.
+#
+# Requirements:
+#   - Repo secret IDF_COMPONENT_API_TOKEN (create at components.espressif.com
+#     -> Tokens, then add under Settings -> Secrets and variables -> Actions).
+#   - The `namespace` below must match your registry namespace.
+#
+# Trigger by pushing a version tag (e.g. `git tag v0.1.0 && git push --tags`)
+# or run manually from the Actions tab (with optional dry-run).
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Validate/pack without uploading"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    name: Upload to ESP Component Registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload esp_obd_ii
+        uses: espressif/upload-components-ci-action@v2
+        with:
+          name: "esp_obd_ii"
+          namespace: "lahirunirmalx"          # <-- set to your registry namespace
+          directory: "components/esp_obd_ii"
+          dry_run: ${{ inputs.dry_run || false }}
+        env:
+          IDF_COMPONENT_API_TOKEN: ${{ secrets.IDF_COMPONENT_API_TOKEN }}
